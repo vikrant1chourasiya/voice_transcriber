@@ -1,17 +1,20 @@
 class TranscriptionsController < ApplicationController
   # Render simple HTML page with JS
   def index
+    render :index
   end
 
   # Handle audio upload & transcription
   def create
-    # In real case: forward audio to Whisper/Deepgram/Google STT
-    # For demo: simulate transcription
-    raw_text = params[:text] || "This is a demo transcription."
+  raw_text = params[:text] || "This is a demo transcription."
+  transcription = Transcription.create!(content: raw_text)
 
-    transcription = Transcription.create!(content: raw_text)
-    render json: transcription
-  end
+  # Call summarizer immediately
+  summary_text = SummarizerService.call(transcription.content)
+  transcription.update!(summary: summary_text)
+
+  render json: transcription
+end
 
   # Show full transcription
   def show
